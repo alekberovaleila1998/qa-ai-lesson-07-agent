@@ -65,6 +65,11 @@ check("**BLOCKED**" in report_v1 and "Пропущен" in report_v1,
 check("стр." not in review and "стр." not in review_v1,
       "В ревью локального Markdown-файла найдена ссылка вида 'стр.'")
 v1_findings = table_rows(review_v1, "## 3. Таблица находок", "## 4. Отдельный список")
+v1_finding_ids = {row[0] for row in v1_findings if row and re.fullmatch(r"F-\d{2}", row[0])}
+v1_open_questions = report_v1.split("## 4. Открытые вопросы", 1)[-1].split("## 5. Ограничения", 1)[0]
+v1_report_ids = set(re.findall(r"F-\d{2}", v1_open_questions))
+check(v1_finding_ids <= v1_report_ids,
+      f"В итоговом отчёте v1 отсутствуют находки: {sorted(v1_finding_ids - v1_report_ids)}")
 v1_blockers = sum(len(row) >= 3 and "Блокирующая" in row[2]
                   for row in v1_findings if row and re.fullmatch(r"F-\d{2}", row[0]))
 check(v1_blockers == 1 and "1 блокирующая находка" in report_v1,
@@ -95,6 +100,17 @@ for row in case_rows:
     for a, b, limit, result in re.findall(r"min\((\d+)×(\d+),\s*(\d+)\)=(\d+)", row[6]):
         check(min(int(a) * int(b), int(limit)) == int(result),
               f"Неверная арифметика в {case_id}")
+    initial_balance = re.search(r"исходный баланс участника\s+(\d+)", row[3])
+    expected_balance = re.search(r"баланс участника\s+(\d+)", row[6])
+    if initial_balance or expected_balance:
+        values = re.search(r"\bN=(\d+),\s*P=(\d+),\s*L=(\d+)\b", row[4])
+        check(bool(initial_balance and expected_balance and values),
+              f"Недостаточно данных для проверки баланса в {case_id}")
+        if initial_balance and expected_balance and values:
+            n, points, limit = map(int, values.groups())
+            expected = int(initial_balance.group(1)) + min(n * points, limit)
+            check(int(expected_balance.group(1)) == expected,
+                  f"Неверный итоговый баланс в {case_id}: ожидалось {expected}")
 
 check(set(by_req) == source_reqs, f"Не покрыты REQ: {sorted(source_reqs - set(by_req))}")
 model_matrix = parse_matrix(model, "## 2. Матрица покрытия", "## 3. Сценарии", True)
