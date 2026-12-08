@@ -26,7 +26,7 @@ scenario_types = Counter(
 total = sum(scenario_types.values())
 
 sections = [
-    ("Описание проекта и воспроизведение", "README.md", "markdown"),
+    ("Описание проекта и воспроизведение", "docs/HW7_README.md", "markdown"),
     ("Агентная инструкция", ".opencode/agents/qa-route-agent.md", "markdown"),
     ("Скилл 1: requirement-review", ".opencode/skills/requirement-review/SKILL.md", "markdown"),
     ("Скилл 2: test-design", ".opencode/skills/test-design/SKILL.md", "markdown"),
@@ -42,7 +42,7 @@ sections = [
 
 intro = f"""# ДЗ 7 — QA-агент: анализ требований и тестовая модель
 
-Методичка описывает три скилла, а последнее сообщение преподавателя задаёт текущий объём: агентная инструкция и два скилла. Реализованы requirement-review и test-design; task-design для Jira отложен. Работа основана на полностью вымышленном учебном примере и не описывает реальную функцию RUSSPASS.
+Этот пакет фиксирует состав ДЗ 7: агентная инструкция и два скилла requirement-review и test-design. В последующем ДЗ 8 в том же репозитории добавлены task-design и мультиагентная схема; они описаны в новом README и не входят в этот исторический пакет. Работа основана на полностью вымышленном учебном примере и не описывает реальную функцию RUSSPASS.
 
 OpenCode CLI v2.4.5 с OpenRouter и бесплатной моделью Nemotron 3 Ultra использовался для двух живых запусков: v1 дал Quality Gate BLOCKED и остановился до test-design, v2 дал PASS и создал тестовую модель. После исчерпания бесплатного лимита новых запросов к модели не было. Результаты были проверены и исправлены человеком; текущая модель содержит {total} уникальных сценария: {scenario_types['POS']} POS, {scenario_types['NEG']} NEG, {scenario_types['BND']} BND, с покрытием REQ-01–REQ-15. Последние правки инструкции агента и скиллов не проверены новым живым запуском.
 

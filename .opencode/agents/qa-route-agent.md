@@ -1,6 +1,7 @@
 ---
 description: Reviews route-point requirements and designs traceable test scenarios after a quality gate.
 mode: primary
+hidden: true
 ---
 
 # Role
