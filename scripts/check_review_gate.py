@@ -42,10 +42,10 @@ if not source_ids or reviewed_ids != source_ids:
 if str(source.relative_to(ROOT)) not in review_text:
     fail("review does not name the exact source")
 
-gates = {match.group(1).upper() for match in GATE.finditer(review_text)}
+gates = [match.group(1).upper() for match in GATE.finditer(review_text)]
 if len(gates) != 1:
-    fail(f"expected one unambiguous PASS/BLOCKED gate, got {sorted(gates)}")
-gate = gates.pop()
+    fail(f"expected exactly one PASS/BLOCKED gate, got {gates}")
+gate = gates[0]
 if (source.name == "requirements_v1.md" and
         "не определены способ подтверждения контрольной точки" in source_text.lower() and
         gate != "BLOCKED"):
@@ -57,16 +57,17 @@ if source.name == "requirements_v2.md":
         fail("v2 review omitted the open question about automatic start versus a repeated action after guest login")
 finding_section = re.search(r"(?s)##\s*3\.\s*(?:Таблица находок|Findings Table)(.*?)(?:\n##\s*4\.)",
                             review_text, re.I)
-if finding_section:
-    blocking_row = False
-    for line in finding_section.group(1).splitlines():
-        if not re.match(r"^\|\s*F-\d+", line):
-            continue
-        row = [part.strip().strip("*") for part in line.strip("|").split("|")]
-        if len(row) >= 3 and (re.match(r"Блокирующ|Blocking", row[2], re.I) or
-                              re.match(r"Блокирующ|Blocking", row[-1], re.I)):
-            blocking_row = True
-    if blocking_row and gate != "BLOCKED":
-        fail("blocking finding conflicts with PASS gate")
+if not finding_section:
+    fail("review is missing the findings table")
+blocking_row = False
+for line in finding_section.group(1).splitlines():
+    if not re.match(r"^\|\s*F-\d+", line):
+        continue
+    row = [part.strip().strip("*") for part in line.strip("|").split("|")]
+    if len(row) >= 3 and (re.match(r"Блокирующ|Blocking", row[2], re.I) or
+                          re.match(r"Блокирующ|Blocking", row[-1], re.I)):
+        blocking_row = True
+if blocking_row and gate != "BLOCKED":
+    fail("blocking finding conflicts with PASS gate")
 
 print(gate)
